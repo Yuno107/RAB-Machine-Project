@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import UploadBox from "@/app/Component/UploadBox";
+import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
@@ -10,7 +11,6 @@ export default function Home() {
   const handleUpload = (file: File) => {
     setFile(file);
 
-    // preview image
     if (file.type.startsWith("image/")) {
       const url = URL.createObjectURL(file);
       setPreview(url);
@@ -40,13 +40,27 @@ export default function Home() {
             // preview_gambar
           </p>
 
-          <div className="bg-black h-64 flex items-center justify-center border border-dashed border-gray-600 rounded">
+<div className="relative bg-black h-[500px] flex items-center justify-center border border-dashed border-gray-600 rounded overflow-hidden">
             {preview ? (
-              <img
-                src={preview}
-                alt="preview"
-                className="max-h-full object-contain"
-              />
+              <TransformWrapper minScale={0.5} maxScale={5}>
+              {(utils: any) => {
+                const { zoomIn, zoomOut, resetTransform } = utils;
+
+                return (
+                  <>
+                    <div className="absolute top-2 left-2 z-10 space-x-2">
+                      <button onClick={() => zoomIn()} className="bg-white text-black px-2 rounded">+</button>
+                      <button onClick={() => zoomOut()} className="bg-white text-black px-2 rounded">-</button>
+                      <button onClick={() => resetTransform()} className="bg-white text-black px-2 rounded">reset</button>
+                    </div>
+
+                    <TransformComponent>
+                      <img src={preview} className="max-h-full object-contain" />
+                    </TransformComponent>
+                  </>
+                );
+              }}
+            </TransformWrapper>
             ) : (
               <span className="text-gray-500 text-sm">
                 no preview available
@@ -69,16 +83,14 @@ export default function Home() {
 
           {/* Button */}
           <button
-            disabled={!file}
+            disabled={!!file}
             className={`w-full py-3 rounded-xl font-semibold transition
-            ${file
-              ? "bg-green-400 text-black hover:bg-green-300"
-              : "bg-gray-600 text-gray-400 cursor-not-allowed"
-            }`}
-          >
+              ${file
+                ? "bg-green-400 text-black hover:bg-green-300"
+                : "bg-gray-600 text-gray-400 cursor-not-allowed"
+              }`}>
             [ mulai analisis → ]
           </button>
-
         </div>
       </div>
     </main>
