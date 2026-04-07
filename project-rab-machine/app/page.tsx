@@ -3,6 +3,10 @@
 import { useState } from "react";
 import UploadBox from "@/app/Component/UploadBox";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
+import InfoProject from "@/app/Component/InfoProject";
+import SystemStatus from "@/app/Component/Accuracy";
+import AccuracyTips from "@/app/Component/SystemStatus";
+import Sidebar from "@/app/Component/Sidebar";
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
@@ -20,7 +24,13 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-[#0b1220] text-gray-200 p-6">
+    <div className="min-h-screen bg-[#0b1220] text-gray-200 p-6">
+      {/* SIDEBAR */}
+      <Sidebar />
+      {/* MAIN CONTENT */}
+      <main className="flex-1 p-6">
+        
+      </main>
 
       {/* Header */}
       <div className="mb-6">
@@ -36,31 +46,32 @@ export default function Home() {
 
         {/* LEFT PANEL */}
         <div className="bg-[#111827] p-5 rounded-xl border border-gray-700">
+          <InfoProject />
           <p className="text-green-400 text-sm mb-4">
             // preview_gambar
           </p>
 
-<div className="relative bg-black h-[500px] flex items-center justify-center border border-dashed border-gray-600 rounded overflow-hidden">
+          <div className="relative bg-black h-[500px] flex items-center justify-center border border-dashed border-gray-600 rounded overflow-hidden">
             {preview ? (
               <TransformWrapper minScale={0.5} maxScale={5}>
-              {(utils: any) => {
-                const { zoomIn, zoomOut, resetTransform } = utils;
+                {(utils: any) => {
+                  const { zoomIn, zoomOut, resetTransform } = utils;
 
-                return (
-                  <>
-                    <div className="absolute top-2 left-2 z-10 space-x-2">
-                      <button onClick={() => zoomIn()} className="bg-white text-black px-2 rounded">+</button>
-                      <button onClick={() => zoomOut()} className="bg-white text-black px-2 rounded">-</button>
-                      <button onClick={() => resetTransform()} className="bg-white text-black px-2 rounded">reset</button>
-                    </div>
+                  return (
+                    <>
+                      <div className="absolute top-2 left-2 z-10 space-x-2">
+                        <button onClick={() => zoomIn()} className="bg-white text-black px-2 rounded">+</button>
+                        <button onClick={() => zoomOut()} className="bg-white text-black px-2 rounded">-</button>
+                        <button onClick={() => resetTransform()} className="bg-white text-black px-2 rounded">reset</button>
+                      </div>
 
-                    <TransformComponent>
-                      <img src={preview} className="max-h-full object-contain" />
-                    </TransformComponent>
-                  </>
-                );
-              }}
-            </TransformWrapper>
+                      <TransformComponent>
+                        <img src={preview} className="max-h-full object-contain" />
+                      </TransformComponent>
+                    </>
+                  );
+                }}
+              </TransformWrapper>
             ) : (
               <span className="text-gray-500 text-sm">
                 no preview available
@@ -79,6 +90,10 @@ export default function Home() {
             </p>
 
             <UploadBox onFileUpload={handleUpload} />
+            {/* SYSTEM STATUS */}
+            <SystemStatus />
+            {/* TIPS AKURASI*/}
+            <AccuracyTips />
           </div>
 
           {/* Button */}
@@ -93,6 +108,6 @@ export default function Home() {
           </button>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
