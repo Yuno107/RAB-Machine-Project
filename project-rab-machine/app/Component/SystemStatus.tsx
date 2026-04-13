@@ -3,9 +3,10 @@
 type Props = {
   progress: number;
   status: string;
+  resultText?: string;
 };
 
-export default function SystemStatus({ progress, status }: Props) {
+export default function SystemStatus({ progress, status, resultText }: Props) {
   return (
     <div className="bg-[#111827] p-5 rounded-xl border border-gray-700">
       
@@ -69,7 +70,13 @@ export default function SystemStatus({ progress, status }: Props) {
             {progress >= 80 ? "processing..." : "waiting"}
           </span>
         </div>
+        <div className="bg-[#111827] p-4 rounded-xl border border-gray-700">
+          <p className="text-green-400 text-sm">// hasil_ocr</p>
 
+          <div className="mt-2 text-sm text-gray-300 whitespace-pre-wrap max-h-40 overflow-auto">
+            {resultText || "belum ada hasil..."}
+          </div>
+        </div>
       </div>
     </div>
   );

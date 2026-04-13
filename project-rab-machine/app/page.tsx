@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import UploadBox from "@/app/Component/UploadBox";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import InfoProject from "@/app/Component/InfoProject";
@@ -9,12 +9,18 @@ import Accuracy from "../app/Component/Accuracy";
 import Sidebar from "@/app/Component/Sidebar";
 
 export default function Home() {
+  const [mounted, setMounted] = useState(false);
   const [file, setFile] = useState<File | null>(null);
+  const [resultText, setResultText] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("idle");
+
+  useEffect(() => {
+  setMounted(true);
+}, []);
 
   // ✅ upload (belum analisis)
   const handleUpload = (file: File) => {
@@ -32,40 +38,42 @@ export default function Home() {
 
   // ✅ analisis jalan pas tombol
   const handleAnalyze = async () => {
-  if (!file) return;
+    if (!file) return;
 
-  setIsAnalyzing(true);
-  setStatus("uploading...");
-  setProgress(10);
+    setIsAnalyzing(true);
+    setStatus("Uploading...");
+    setProgress(20);
 
-  // ⏳ simulasi kirim ke server
-  await new Promise(res => setTimeout(res, 1000));
+    const formData = new FormData();
+    formData.append("file", file);
 
-  // ✅ real API
-    // const res = await fetch("http://localhost:5000/analyze", {
-    //   method: "POST",
-    //   body: formData,
-    // });
-    // const data = await res.json();
+    try {
+      const res = await fetch("/api/ocr", { //  PAKAI API
+        method: "POST",
+        body: formData,
+      });
 
-  setStatus("processing AI...");
-  setProgress(50);
+      const data = await res.json();
+      console.log("HASIL OCR:", data);
 
-  // ⏳ simulasi AI kerja
-  await new Promise(res => setTimeout(res, 2000));
+      setStatus("Processing AI...");
+      setProgress(70);
 
-  // 🔥 dummy hasil
-  const fakeResult = {
-    objects: ["tembok", "pintu"],
-    confidence: 0.92,
+      const text = data?.ParsedResults?.[0]?.ParsedText;
+
+      console.log("TEXT:", text);
+
+      setResultText(text);
+      setStatus("Done ✅");
+      setProgress(100);
+
+    } catch (err) {
+      console.error(err);
+      setStatus("Error ❌");
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
-
-  console.log("HASIL:", fakeResult);
-
-  setStatus("done ✅");
-  setProgress(100);
-  setIsAnalyzing(false);
-};
 
   return (
     <div className="min-h-screen bg-[#0b1220] text-gray-200 flex">
@@ -96,7 +104,7 @@ export default function Home() {
               // preview_gambar
             </p>
 
-            <div className="relative bg-black h-[500px] flex items-center justify-center border border-dashed border-gray-600 rounded overflow-hidden">
+            <div className="relative bg-black h-125 flex items-center justify-center border border-dashed border-gray-600 rounded overflow-hidden">
               {preview ? (
                 <TransformWrapper>
                   <TransformComponent>
@@ -122,7 +130,7 @@ export default function Home() {
               <UploadBox onFileUpload={handleUpload} />
 
               {/* STATUS */}
-              <SystemStatus progress={progress} status={status} />
+              <SystemStatus progress={progress} status={status} resultText={resultText} />
 
               {/* TIPS */}
               <Accuracy progress={progress} />
@@ -131,7 +139,7 @@ export default function Home() {
             {/* BUTTON */}
             <button
               onClick={handleAnalyze}
-              disabled={!file || isAnalyzing}
+              disabled={!mounted || !file || isAnalyzing}
               className={`w-full py-3 rounded-xl font-semibold transition
                 ${file
                   ? "bg-green-400 text-black hover:bg-green-300"
