@@ -1,45 +1,73 @@
 "use client";
 
-export default function SystemStatus() {
+type Props = {
+  progress: number;
+  status: string;
+};
+
+export default function SystemStatus({ progress, status }: Props) {
   return (
     <div className="bg-[#111827] p-5 rounded-xl border border-gray-700">
       
       {/* Header */}
       <div className="flex justify-between items-center mb-4">
         <p className="text-green-400 text-sm">
-          SYSTEM_STATUS: SCANNING_LAYERS
+          SYSTEM_STATUS: {status.toUpperCase()}
         </p>
         <span className="text-green-400 text-xs">
-          45% complete
+          {progress}% complete
         </span>
       </div>
 
       {/* Progress Bar */}
       <div className="w-full h-2 bg-gray-700 rounded mb-4">
-        <div className="h-2 bg-green-400 rounded w-[45%]"></div>
+        <div
+          className="h-2 bg-green-400 rounded transition-all"
+          style={{ width: `${progress}%` }}
+        ></div>
       </div>
 
       {/* Steps */}
       <div className="space-y-2 text-sm">
-        
+
+        {/* STEP 1 */}
         <div className="flex justify-between">
-          <span className="text-green-400">✔ upload file</span>
-          <span className="text-green-400">success</span>
+          <span className={progress >= 20 ? "text-green-400" : "text-gray-500"}>
+            ✔ upload file
+          </span>
+          <span className={progress >= 20 ? "text-green-400" : "text-gray-500"}>
+            {progress >= 20 ? "success" : "waiting"}
+          </span>
         </div>
 
+        {/* STEP 2 */}
         <div className="flex justify-between">
-          <span className="text-yellow-400">⏳ agen 1 membaca gambar</span>
-          <span className="text-yellow-400">processing...</span>
+          <span className={progress >= 40 ? "text-yellow-400" : "text-gray-500"}>
+            ⏳ agen 1 membaca gambar
+          </span>
+          <span className={progress >= 40 ? "text-yellow-400" : "text-gray-500"}>
+            {progress >= 40 ? "processing..." : "waiting"}
+          </span>
         </div>
 
+        {/* STEP 3 */}
         <div className="flex justify-between">
-          <span className="text-gray-500">ekstraksi data elemen bangunan</span>
-          <span className="text-gray-500">waiting</span>
+          <span className={progress >= 60 ? "text-yellow-400" : "text-gray-500"}>
+            ekstraksi data elemen bangunan
+          </span>
+          <span className={progress >= 60 ? "text-yellow-400" : "text-gray-500"}>
+            {progress >= 60 ? "processing..." : "waiting"}
+          </span>
         </div>
 
+        {/* STEP 4 */}
         <div className="flex justify-between">
-          <span className="text-gray-500">menyiapkan data untuk agen 2</span>
-          <span className="text-gray-500">waiting</span>
+          <span className={progress >= 80 ? "text-yellow-400" : "text-gray-500"}>
+            menyiapkan data untuk agen 2
+          </span>
+          <span className={progress >= 80 ? "text-yellow-400" : "text-gray-500"}>
+            {progress >= 80 ? "processing..." : "waiting"}
+          </span>
         </div>
 
       </div>
